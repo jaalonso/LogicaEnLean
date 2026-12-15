@@ -1,0 +1,332 @@
+% Logica_en_Lean.tex
+% Lógica en Lean 4
+% Adaptación a Lean 4 del libro "Lógica en Haskell" de José A. Alonso Jiménez
+% =============================================================================
+
+\documentclass[a4paper,12pt,twoside]{book}
+
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{color,graphicx}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\usepackage{mathpazo}
+\usepackage[scaled=.90]{helvet}
+\usepackage{cmtt}
+\renewcommand{\ttdefault}{cmtt}
+\usepackage{a4wide}
+
+\linespread{1.05}
+\setlength{\parindent}{2em}
+\raggedbottom
+
+\usepackage[pdftex,
+  pdfauthor={José A. Alonso Jiménez (adaptación a Lean 4)},
+  pdftitle={Lógica en Lean 4},
+  pdfstartview=FitH,
+  bookmarks=false]{hyperref}
+
+\usepackage{fancyhdr}
+\addtolength{\headheight}{\baselineskip}
+\pagestyle{fancy}
+\cfoot{}
+\fancyhead{}
+\fancyhead[RE,LO]{\bfseries \nouppercase{\leftmark}}
+\fancyhead[LE,RO]{\bfseries \thepage}
+
+\newcommand{\averb}[1]{\textcolor{blue}{(\texttt{#1})}}
+\newcommand{\averbsp}[1]{\textcolor{blue}{\texttt{#1}}}
+
+\newenvironment{enumerate*}%
+  {\vspace*{-0mm}
+   \begin{enumerate}%
+    \setlength{\itemsep}{0pt}%
+    \setlength{\parskip}{0pt}}%
+  {\vspace*{-0mm}
+   \end{enumerate}}
+
+% Listado del código Lean 4 de un módulo del proyecto.
+\newcommand{\programa}[1]{\VerbatimInput[
+  frame=single,
+  numbers=left,
+  numbersep=5pt,
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={},
+  breaksymbolright={}]{../LogicaEnLean/#1.lean}}
+
+\title{{\Huge Lógica en Lean 4}\\[1cm]
+       {\Large Adaptación del libro \emph{Lógica en Haskell}}}
+\author{\href{http://www.cs.us.es/~jalonso}
+        {\LARGE José A. Alonso Jiménez}\\[0.5cm]
+        {\large Adaptación y traducción del código a Lean 4}}
+\date{\vfill \hrule \vspace*{2mm}
+  \begin{tabular}{l}
+      \href{http://www.cs.us.es/glc}
+           {Grupo de Lógica Computacional} \\
+      \href{http://www.cs.us.es}
+           {Dpto. de Ciencias de la Computación e Inteligencia Artificial} \\
+      \href{http://www.us.es}
+           {Universidad de Sevilla} \\
+      Sevilla, 20 de diciembre de 2007 \\
+      Edición adaptada a Lean 4
+  \end{tabular}\hfill\mbox{}}
+
+\begin{document}
+\renewcommand{\contentsname}{Índice general}
+\renewcommand{\chaptername}{Capítulo}
+\renewcommand{\appendixname}{Apéndice}
+
+\maketitle
+\newpage
+
+\input{licenciaCC}
+\newpage
+
+\tableofcontents
+\newpage
+
+\chapter*{Prefacio: de Haskell a Lean 4}
+\addcontentsline{toc}{chapter}{Prefacio: de Haskell a Lean 4}
+
+Este libro transforma el texto y los programas de \emph{Lógica en
+Haskell} (José A. Alonso Jiménez, Sevilla, 2007) para usar Lean 4 en
+lugar de Haskell.  Se conservan los once capítulos del original, sus
+ejemplos, sus ejercicios y su organización: la lógica proposicional
+(sintaxis, semántica, formas normales, cláusulas, tableros semánticos,
+secuentes, Davis--Putnam, resolución y sus refinamientos), la
+programación lógica proposicional, la unificación de primer orden y una
+pequeña implementación de Prolog.
+
+El código completo se encuentra en la carpeta \texttt{LogicaEnLean}.
+Cada capítulo corresponde a un módulo Lean 4 que contiene las
+definiciones, los comentarios explicativos y una lista de comprobaciones
+de los ejemplos.  El proyecto se construye y se verifica con:
+
+\begin{Verbatim}[frame=single,fontsize=\small]
+lake build        -- compila todos los módulos
+lake exe logica   -- ejecuta los ejemplos y muestra el resumen
+\end{Verbatim}
+
+La salida de la verificación de todos los programas está recogida en
+el apéndice A.
+
+\section*{Decisiones de traducción}
+
+La traducción no es una sustitución mecánica de palabras: se han
+adaptado las estructuras de Haskell a las de Lean 4 manteniendo el
+mismo comportamiento de las funciones.  Las diferencias principales
+son las siguientes.
+
+\begin{itemize}
+\item \textbf{Tipos de datos.} Las declaraciones \texttt{data} se
+  traducen a \texttt{inductive}, los sinónimos \texttt{type} a
+  \texttt{abbrev} y las instancias \texttt{Show} a funciones
+  \texttt{toString} con una instancia de \texttt{ToString}.  La
+  igualdad y el orden se obtienen con \texttt{deriving} cuando es
+  posible; los términos de primer orden, que tienen recursión anidada a
+  través de listas, definen su igualdad \texttt{BEq} de forma explícita.
+\item \textbf{El nombre \texttt{Prop}.} En Haskell el tipo de las
+  fórmulas proposicionales se llama \texttt{Prop}.  En Lean 4
+  \texttt{Prop} es el universo de las proposiciones lógicas; por eso el
+  tipo de las fórmulas se llama \texttt{Formula}.
+\item \textbf{La implicación.} En Haskell se escribe \verb|-->|.  En Lean 4 la secuencia
+  \verb|--| inicia un comentario de línea, así que la implicación se
+  escribe \texttt{==>} y la equivalencia \verb|<-->|.
+\item \textbf{Definiciones y patrones.} Se usan \texttt{:=}, la
+  concordancia de patrones con \texttt{match} o con ecuaciones y
+  \texttt{fun x => ...} en lugar de lambdas con símbolos Unicode.
+\item \textbf{Funciones parciales.} Haskell admite ecuaciones no
+  exhaustivas y funciones que pueden fallar con \texttt{error}.  En
+  Lean 4 las definiciones deben cubrir todos los constructores: donde
+  el original usa \texttt{error "Imposible"} se usa \texttt{panic!}, y
+  donde la recursión no es estructural se usa \texttt{partial def}
+  (por ejemplo, en la búsqueda por tableros, secuentes, Davis--Putnam,
+  resolución o Prolog).
+\item \textbf{Listas.} Las funciones de \texttt{Data.List} usadas en el
+  libro (\texttt{union}, \texttt{delete}, \texttt{intersect},
+  \texttt{nub}, \texttt{sort}, \texttt{subconjuntos}, etc.) se definen
+  en el módulo \texttt{LogicaEnLean.Basicos} con el mismo orden de
+  resultados que en Haskell.  En particular, \texttt{sortList} usa el
+  orden generado para \texttt{Formula}, que respeta el orden de los
+  constructores del original.
+\item \textbf{Pereza.} Haskell evalúa perezosamente.  En la mayoría de
+  los capítulos las listas son finitas y no hay diferencia; sin
+  embargo, el objetivo \texttt{suma[x,y,z]} del programa de Prolog del
+  capítulo 11 tiene infinitas respuestas y en Haskell se usa
+  \texttt{take 3}.  Para reproducirlo en Lean 4, que es estricto, se
+  define el tipo de listas perezosas \texttt{Logica.LazyList} con colas
+  \texttt{Thunk}; \texttt{respuestas} y \texttt{respuestasReducidas}
+  devuelven listas perezosas y se toman las primeras respuestas con
+  \texttt{Logica.LazyList.take}.
+\item \textbf{Entrada/salida.} Las funciones que en Haskell usan
+  \texttt{putStrLn} o trazas de depuración se han separado en dos
+  partes: la función pura que decide o calcula, y una acción de tipo
+  \texttt{IO Unit} (o \texttt{IO Bool}) que escribe la prueba o las
+  respuestas.  La impresión usa \texttt{IO.println}.
+\item \textbf{Verificación.} La librería \texttt{Test.HUnit} se
+  sustituye por el módulo \texttt{LogicaEnLean.Verificacion}, que
+  define una lista de casos \texttt{(nombre, booleano)} y una función
+  \texttt{verifica} que informa de los fallos.
+\end{itemize}
+
+\section*{Agradecimiento y licencia}
+
+El mérito de la exposición, los ejemplos y los algoritmos es del autor
+del libro original, José A. Alonso Jiménez.  Esta es una obra derivada
+distribuida bajo la misma licencia Creative Commons
+Reconocimiento--NoComercial--CompartirIgual 2.5 Spain que el original.
+
+\chapter{Sintaxis y semántica de la lógica proposicional}
+
+Se definen el tipo de las fórmulas proposicionales, su representación
+textual, los símbolos que aparecen en una fórmula, las
+interpretaciones, el significado de una fórmula, sus modelos y las
+nociones de validez, satisfacibilidad, consistencia y consecuencia
+lógica.  El módulo \texttt{SintaxisSemantica} contiene además los
+ejemplos de comprobación del capítulo.
+
+\programa{SintaxisSemantica}
+
+\chapter{Formas normales y cláusulas}
+
+Se transforma una fórmula en forma normal negativa eliminando primero
+las equivalencias, después las implicaciones y llevando las negaciones
+hasta los átomos.  A partir de la forma normal negativa se obtienen la
+forma normal conjuntiva (distribuyendo disyunciones sobre conjunciones)
+y la forma normal disyuntiva (distribuyendo conjunciones sobre
+disyunciones).  También se definen los literales y su complementario.
+
+\programa{FormasNormales}
+
+\chapter{Cláusulas}
+
+Una cláusula es una lista de literales.  Se obtienen las cláusulas de
+una fórmula a través de su forma normal conjuntiva y se estudian sus
+símbolos proposicionales, interpretaciones, modelos, validez,
+satisfacibilidad y consistencia.  Finalmente se definen la validez de
+una fórmula por cláusulas y la consecuencia entre conjuntos de
+cláusulas.
+
+\programa{Clausulas}
+
+\chapter{Tableros semánticos proposicionales}
+
+Se implementa el método de los tableros semánticos.  Las fórmulas se
+clasifican en dobles negaciones, alfa (no ramifican) y beta (ramifican),
+se calculan sus componentes y se construye el árbol de expansión para
+obtener los modelos de un conjunto de fórmulas.  Con ello se deciden la
+validez de una fórmula y la consecuencia lógica.
+
+\programa{TablerosSemanticos}
+
+\chapter{Cálculo de secuentes proposicionales}
+
+Un secuente es un par de listas de fórmulas que representa una
+implicación entre la conjunción del antecedente y la disyunción del
+consecuente.  Se implementan las reglas de negación, conjunción,
+disyunción, implicación y equivalencia a izquierda y a derecha, la
+noción de axioma y el procedimiento que busca una demostración.  Las
+funciones de prueba escriben el árbol de demostración por pantalla.
+
+\programa{Secuentes}
+
+\chapter{El procedimiento de Davis y Putnam}
+
+Se implementa el procedimiento de Davis--Putnam para decidir la
+inconsistencia de un conjunto de cláusulas: eliminación de tautologías,
+eliminación de cláusulas unitarias, eliminación de literales puros y
+bifurcación.  A partir de él se deciden la validez de fórmulas y la
+consecuencia lógica.
+
+\programa{DavisPutnam}
+
+\chapter{Resolución proposicional}
+
+Se define la resolvente de dos cláusulas respecto de un literal y se
+satura el conjunto de cláusulas hasta obtener la cláusula vacía o
+agotar las resolventes posibles.  Con este método se deciden la
+inconsistencia, la validez y la consecuencia lógica.
+
+\programa{ResolucionProposicional}
+
+\chapter{Refinamientos de resolución}
+
+Se estudian refinamientos de la resolución proposicional: resolución
+positiva, negativa, unitaria, por entrada y lineal.  En Lean 4 la parte
+común de la búsqueda se factoriza en la función
+\texttt{buscaInconsistencia}, que recibe como argumento la estrategia
+que calcula las resolventes permitidas en cada paso.
+
+\programa{RefinamientosResolucion}
+
+\chapter{Programación lógica proposicional}
+
+Un programa lógico proposicional es una lista de cláusulas definidas
+representadas por secuentes \texttt{(cabeza, cuerpo)}.  Se implementan
+la semántica declarativa (base de Herbrand, modelos de Herbrand y menor
+modelo), la semántica de punto fijo (consecuencias inmediatas y menor
+punto fijo) y la semántica operacional mediante resolución SLD.
+
+\programa{ProgramacionLogicaProposicional}
+
+\chapter{Unificación de términos de primer orden}
+
+Se representan términos, átomos y sustituciones, y se implementa la
+composición de sustituciones y el algoritmo de unificación con
+comprobación de ocurrencia.  En Lean 4 los símbolos de función y de
+predicado se definen como funciones sobre listas de términos, de modo
+que \texttt{f [x, y]} sustituye a la notación \texttt{f[x,y]} de
+Haskell.
+
+\programa{Unificacion}
+
+\chapter{Implementación de Prolog}
+
+Se implementa un intérprete de Prolog de primer orden: renombrado de
+variables por niveles, resolvente SLD con unificación, cálculo de las
+sustituciones respuesta, reducción de las respuestas a las variables
+del objetivo y escritura de las respuestas.  Como en Haskell las
+respuestas pueden ser infinitas, en Lean 4 se representan mediante
+listas perezosas \texttt{Logica.LazyList}.
+
+\programa{Prolog}
+
+\appendix
+\chapter{Verificación de todos los programas}
+
+Se recogen el módulo de verificación, el módulo que ejecuta todos los
+ejemplos y la salida obtenida con \texttt{lake exe logica}.
+
+\section*{Módulo \texttt{Verificacion}}
+\addcontentsline{toc}{section}{Módulo Verificacion}
+\VerbatimInput[frame=single,numbers=left,numbersep=5pt,
+  fontsize=\footnotesize,breaklines=true,breakanywhere=true,
+  breaksymbolleft={},breaksymbolright={}]{../LogicaEnLean/Verificacion.lean}
+
+\section*{Módulo \texttt{VerificaTodo}}
+\addcontentsline{toc}{section}{Módulo VerificaTodo}
+\VerbatimInput[frame=single,numbers=left,numbersep=5pt,
+  fontsize=\footnotesize,breaklines=true,breakanywhere=true,
+  breaksymbolleft={},breaksymbolright={}]{../LogicaEnLean/VerificaTodo.lean}
+
+\section*{Salida de la verificación}
+\addcontentsline{toc}{section}{Salida de la verificación}
+\VerbatimInput[frame=single,fontsize=\small]{salida_verificacion.txt}
+
+\chapter{Resumen de funciones predefinidas de Lean 4}
+\input{resumen_Lean}
+
+\chapter{Librería auxiliar de listas y listas perezosas}
+
+Se incluye el módulo \texttt{LogicaEnLean.Basicos}, que define las
+utilidades sobre listas usadas por los capítulos y el tipo de listas
+perezosas utilizado en el capítulo 11.
+
+\VerbatimInput[frame=single,numbers=left,numbersep=5pt,
+  fontsize=\footnotesize,breaklines=true,breakanywhere=true,
+  breaksymbolleft={},breaksymbolright={}]{../LogicaEnLean/Basicos.lean}
+
+\end{document}

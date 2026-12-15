@@ -1,0 +1,68 @@
+En este apéndice se recuerdan las funciones y construcciones de Lean 4
+que se usan en el libro.  La mayoría proceden de la librería estándar
+(\texttt{Init}) y las Utilidades de listas del módulo
+\texttt{LogicaEnLean.Basicos} se citan explícitamente.
+
+\begin{enumerate}
+\item \verb|x == y| se verifica si \verb|x| es igual a \verb|y|
+  (requiere una instancia de \texttt{BEq}).
+\item \verb|x != y| se verifica si \verb|x| es distinto de \verb|y|.
+\item \verb|x && y| es la conjunción de \verb|x| e \verb|y|.
+\item \verb|x || y| es la disyunción de \verb|x| e \verb|y|.
+\item \verb|!x| es la negación lógica del booleano \verb|x|.
+\item \verb|x :: xs| es la lista obtenida añadiendo \verb|x| al principio
+  de \verb|xs|.
+\item \verb|xs ++ ys| es la concatenación de \verb|xs| e \verb|ys|.
+\item \verb|[]| es la lista vacía.
+\item \verb|[x1, ..., xn]| es la lista cuyos elementos son
+  \verb|x1|, \dots, \verb|xn|.
+\item \verb|List.range n| es la lista \verb|[0, 1, ..., n-1]|.
+\item \verb|xs.filter p| es la lista de los elementos de \verb|xs| que
+  verifican \verb|p|.
+\item \verb|xs.map f| es la lista de los valores de \verb|f| sobre los
+  elementos de \verb|xs|.
+\item \verb|xs.all p| se verifica si todos los elementos de \verb|xs|
+  verifican \verb|p|.
+\item \verb|xs.any p| se verifica si algún elemento de \verb|xs|
+  verifica \verb|p|.
+\item \verb|xs.foldr f a xs| y \verb|xs.foldl f a xs| pliegan una
+  función binaria sobre \verb|xs|.
+\item \verb|xs.flatMap f| concatena las listas obtenidas aplicando
+  \verb|f| a cada elemento de \verb|xs|.
+\item \verb|xs.length| es la longitud de \verb|xs|.
+\item \verb|xs.isEmpty| se verifica si \verb|xs| es la lista vacía
+  (análogo a \verb|null| en Haskell).
+\item \verb|Logica.member x xs| se verifica si \verb|x| pertenece a
+  \verb|xs|.
+\item \verb|xs.head!| es el primer elemento de \verb|xs| (falla si está
+  vacía).
+\item \verb|xs.tail!| es la lista obtenida eliminando el primer elemento
+  de \verb|xs|.
+\item \verb|xs.take n| es la lista de los primeros \verb|n| elementos de
+  \verb|xs|.
+\item \verb|p.1| y \verb|p.2| (o \verb|Prod.fst p| y \verb|Prod.snd p|)
+  son el primer y el segundo elemento del par \verb|p|.
+\item \verb|Logica.deleteFirst x xs| elimina la primera ocurrencia de
+  \verb|x| en \verb|xs|.
+\item \verb|Logica.intersect xs ys| es la intersección de \verb|xs| e
+  \verb|ys|.
+\item \verb|Logica.nub xs| elimina las repeticiones de elementos en
+  \verb|xs|.
+\item \verb|Logica.sortList xs| ordena \verb|xs| de menor a mayor según
+  \verb|Ord|.
+\item \verb|Logica.union xs ys| es la unión de \verb|xs| e \verb|ys|.
+\item \verb|List.zip xs ys| (o \verb|xs.zip ys|) es la lista de pares
+  formados por los elementos correspondientes de \verb|xs| e \verb|ys|.
+\item \verb|some x| y \verb|none| son los constructores de
+  \verb|Option|; se eliminan con \verb|match|.
+\item \verb|IO.println c| imprime la cadena \verb|c| siguiendo un salto
+  de línea; una acción de entrada/salida tiene tipo \verb|IO Unit|.
+\item \verb|s!"...{x}..."| construye una cadena interpolada usando
+  \verb|toString|.
+\item \verb|deriving DecidableEq, BEq, Repr, Ord| pide a Lean que
+  genere automáticamente instancias de igualdad, representación y orden
+  para un tipo inductivo.
+\item \verb|partial def| define una función recursiva general sin tener
+  que dar una prueba de terminación; se usa en los algoritmos de
+  búsqueda del libro, que pueden no terminar en programas arbitrarios.
+\end{enumerate}

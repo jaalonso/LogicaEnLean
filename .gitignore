@@ -1,2 +1,11 @@
-# cache and other artifacts produced by Lean's Lake build tool
 .lake/
+.scratch/
+libro/*.aux
+libro/*.log
+libro/*.out
+libro/*.toc
+libro/*.fls
+libro/*.fdb_latexmk
+libro/*.xdv
+libro/*.synctex.gz
+libro/build.log

@@ -1,0 +1,10 @@
+name = "logica_en_lean"
+version = "1.0.0"
+defaultTargets = ["LogicaEnLean", "logica"]
+
+[[lean_lib]]
+name = "LogicaEnLean"
+
+[[lean_exe]]
+name = "logica"
+root = "Main"

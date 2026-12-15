@@ -1,0 +1,14 @@
+import LogicaEnLean.Basicos
+import LogicaEnLean.Verificacion
+import LogicaEnLean.SintaxisSemantica
+import LogicaEnLean.FormasNormales
+import LogicaEnLean.Clausulas
+import LogicaEnLean.TablerosSemanticos
+import LogicaEnLean.Secuentes
+import LogicaEnLean.DavisPutnam
+import LogicaEnLean.ResolucionProposicional
+import LogicaEnLean.RefinamientosResolucion
+import LogicaEnLean.ProgramacionLogicaProposicional
+import LogicaEnLean.Unificacion
+import LogicaEnLean.Prolog
+import LogicaEnLean.VerificaTodo

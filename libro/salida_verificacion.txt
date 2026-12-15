@@ -1,0 +1,23 @@
+== SintaxisSemantica ==
+Casos: 28  Fallos: 0
+== FormasNormales ==
+Casos: 33  Fallos: 0
+== Clausulas ==
+Casos: 57  Fallos: 0
+== TablerosSemanticos ==
+Casos: 22  Fallos: 0
+== Secuentes ==
+Casos: 26  Fallos: 0
+== DavisPutnam ==
+Casos: 40  Fallos: 0
+== ResolucionProposicional ==
+Casos: 15  Fallos: 0
+== RefinamientosResolucion ==
+Casos: 48  Fallos: 0
+== ProgramacionLogicaProposicional ==
+Casos: 21  Fallos: 0
+== Unificacion ==
+Casos: 26  Fallos: 0
+== Prolog ==
+Casos: 18  Fallos: 0
+Total: Casos: 334  Fallos: 0
