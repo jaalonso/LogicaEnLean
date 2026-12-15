@@ -78,4 +78,5 @@ latexmk -pdf Logica_en_Lean.tex
 El libro, los ejemplos y los algoritmos originales son de José A.
 Alonso Jiménez. Esta obra derivada se distribuye bajo la licencia
 Creative Commons Reconocimiento–NoComercial–CompartirIgual 2.5 Spain,
-la misma del original.
+la misma del original. El texto legal completo está en el fichero
+[`LICENSE`](LICENSE).
